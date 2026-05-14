@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -13,6 +14,11 @@ from utils import load_pickle  # noqa: E402
 
 
 MODEL_PATH = Path(__file__).resolve().parents[1] / "models" / "logistic_regression.pkl"
+
+
+def _label(feature: str) -> str:
+    """Convert camelCase/PascalCase column names to space-separated labels."""
+    return re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", feature)
 
 
 @st.cache_resource
@@ -45,12 +51,12 @@ def main() -> None:
             with col:
                 if feature in numeric_features:
                     value = float(defaults.get(feature, 0.0))
-                    form_data[feature] = st.number_input(feature, value=value)
+                    form_data[feature] = st.number_input(_label(feature), value=value)
                 else:
                     options = category_options.get(feature) or [str(defaults.get(feature, "Unknown"))]
                     default_value = str(defaults.get(feature, options[0]))
                     default_index = options.index(default_value) if default_value in options else 0
-                    form_data[feature] = st.selectbox(feature, options, index=default_index)
+                    form_data[feature] = st.selectbox(_label(feature), options, index=default_index)
 
         submitted = st.form_submit_button("Predict Attrition")
 
